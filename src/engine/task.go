@@ -6,11 +6,11 @@ type TaskState int
 
 const (
 	Pending TaskState = iota
-	Ready
-	Running
-	Completed
-	Failed
-	Blocked
+	Ready		  // 1
+	Running		  // 2
+	Completed	  // 3
+	Failed		  // 4
+	Blocked		  // 5
 )
 
 type Completion struct {
