@@ -18,19 +18,30 @@ import (
 //
 //   if errors.Is(err, SomeError) {}
 
+type ErrFunc func(ctx context.Context, err error) error
 
 type Engine struct {
 	graph *Graph
 	scheduler Scheduler
+	errfunc ErrFunc
 	completions chan Completion
+
+	running bool
 }
 
-func NewEngine(graph *Graph, scheduler Scheduler) *Engine {
+func NewEngine(graph *Graph, scheduler Scheduler, errfunc ErrFunc) *Engine {
 	return &Engine{
 		graph: graph,
 		scheduler: scheduler,
+		errfunc: errfunc,
 		completions: make(chan Completion),
+
+		running: true,
 	}
+}
+
+func (e *Engine) Stop() {
+	e.running = false
 }
 
 func (e *Engine) Initialize() error {
@@ -48,27 +59,24 @@ func (e *Engine) Initialize() error {
 	return nil
 }
 
-// IMPORTANT: This function needs an exit condition besides cancellation.
-// 						A private field of Engine to track running state or should-close would be sufficient.
-//					  Additioanlly, consider providing the users a Quit() function to optionally quit on specific error
 func (e *Engine) Run(parent context.Context) error {
 	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
 
-	for {
+	for e.running {
 		select {
 		case completion := <-e.completions:
 			if err := e.processCompletion(completion); err != nil {
-			// currently returning on error which will kill loop. propbably want some way of handling errors to preserve loop
-				return err
+				e.errfunc(ctx, err)
 			}
 		case <-ctx.Done():
-			return ctx.Err()
+			e.errfunc(ctx, ctx.Err())
 		}
 	}
+
+	return nil
 }
 
-// TODO: Consider not returning errors here, but using proposed errfunc from above to decide
 func (e *Engine) processCompletion(completion Completion) error {
 		if completion.Err != nil {
 			return e.graph.FailTask(completion.ID, completion.Err)
