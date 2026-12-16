@@ -68,7 +68,7 @@ type WorkerPool struct {
 	wg      sync.WaitGroup
 }
 
-func NewWorkerPool(n int, completions chan<- Completion, scheduler Scheduler) *WorkerPool {
+func NewWorkerPool(n int, completions chan Completion, scheduler Scheduler) *WorkerPool {
 	p := &WorkerPool{}
 	for i := 0; i < n; i++ {
 		p.workers = append(p.workers, NewWorker(i, completions, scheduler))
