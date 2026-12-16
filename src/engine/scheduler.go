@@ -45,9 +45,9 @@ type SchedulerReg struct{
 }     
 
 func NewScheduler(parent context.Context, capacity int) *SchedulerReg{
-     //either have ctx: ctx and pass it as an arg or
-     if parent == nil{
-     	parent = ctx.Background()
+	//either have ctx: ctx and pass it as an arg or
+	if parent == nil{
+		parent = context.Background()
 	}
 	ctx, cancel := context.WithCancel(parent)
 	return &SchedulerReg{
