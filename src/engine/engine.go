@@ -2,6 +2,11 @@ package engine
 
 import (
 	"context"
+	"errors"
+)
+
+var (
+	ErrSchedulerClosed = errors.New("foo")
 )
 
 // TODO: implement package level errors to allow the user to decide how to handle them
