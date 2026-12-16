@@ -28,7 +28,6 @@ func main() {
 
 	// ctx := context.Background()
 
-	fmt.Println("foo!")
 
 	// eng.Run(ctx)
 }
