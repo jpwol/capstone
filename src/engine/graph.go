@@ -126,18 +126,39 @@ func (g *Graph) CompleteTask(id NodeId) ([]*TaskNode, error) {
 	return ready, nil
 }
 
-func (g *Graph) FailTask(id NodeId, err error) error {
+func (g *Graph) FailTask(id NodeId) ([]*TaskNode, error) {
 	node, ok := g.nodes[id]
 	if !ok {
-		return fmt.Errorf("node %d does not exist", id)
+		return nil, fmt.Errorf("node %d does not exist", id)
 	}
 
 	if node.State != Running {
-		return fmt.Errorf("node %d is not running", id)
+		return nil, fmt.Errorf("node %d is not running", id)
 	}
 
 	node.State = Failed
-	return nil
+
+	blocked := make([]*TaskNode, 0)
+	queue := []NodeId{id}
+
+	for len(queue) > 0 {
+		current := queue[0]
+		queue = queue[1:]
+
+		for _, dependentID := range g.dependents[current] {
+			dependent := g.nodes[dependentID]
+
+			if dependent.State != Pending && dependent.State != Ready {
+				continue
+			}
+
+			dependent.State = Blocked
+			blocked = append(blocked, dependent)
+			queue = append(queue, dependentID)
+		}
+	}
+
+	return blocked, nil
 }
 
 func (g Graph) GetTask(id NodeId) Task {
@@ -146,6 +167,10 @@ func (g Graph) GetTask(id NodeId) Task {
 
 func (g Graph) GetNeighbors(id NodeId) []NodeId {
 	return []NodeId{}
+}
+
+func (g *Graph) TaskCount() int {
+	return len(g.nodes)
 }
 
 // inspect functions are currently public, should probably be private

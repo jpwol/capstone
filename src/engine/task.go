@@ -14,8 +14,10 @@ const (
 )
 
 type Completion struct {
-	ID NodeId
-	Err    error
+	ID    NodeId
+	Err   error
+	Start bool
+	ack chan error
 }
 
 type TaskFunc func(context.Context) error

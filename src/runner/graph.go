@@ -2,8 +2,9 @@ package runner
 
 import (
 	"capstone/engine"
-	"os/exec"
 	"context"
+	"os"
+	"os/exec"
 )
 
 func (c *Config) BuildGraph() (*engine.Graph, error) {
@@ -15,7 +16,10 @@ func (c *Config) BuildGraph() (*engine.Graph, error) {
 		id := graph.AddTask(engine.Task{
 			Name: name,
 			Run: func (ctx context.Context) error {
-				return exec.CommandContext(ctx, "sh", "-c", task.Command).Run()
+				cmd := exec.CommandContext(ctx, "sh", "-c", task.Command)
+				cmd.Stdout = os.Stdout
+				cmd.Stderr = os.Stderr
+				return cmd.Run()
 			},
 		})
 

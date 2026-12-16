@@ -40,13 +40,37 @@ func (w *Worker) Run(ctx context.Context) {
 // Execute runs one task and reports the result. It never touches the graph
 // or task.State: the engine goroutine owns those, which avoids a data race.
 func (w *Worker) Execute(ctx context.Context, task *TaskNode) {
+	ack := make(chan error, 1)
+
+
+	select {
+	case w.completions <- Completion{
+		ID: task.ID,
+		Start: true,
+		ack: ack,
+	}:
+	case <-ctx.Done():
+		return
+	}
+	select {
+	case err := <-ack:
+		if err != nil {
+			return
+		}
+	case <-ctx.Done():
+		return
+	}
+
 	err := w.safeRun(ctx, task)
 
 	select {
-	case w.completions <- Completion{ID: task.ID, Err: err}:
-	case <-ctx.Done():
-		// engine is gone; don't block forever
-	}
+    case w.completions <- Completion{
+        ID:  task.ID,
+        Err: err,
+    }:
+    case <-ctx.Done():
+        return
+    }
 }
 
 func (w *Worker) safeRun(ctx context.Context, task *TaskNode) (err error) {

@@ -5,6 +5,8 @@ import (
 	"capstone/runner"
 	"context"
 	"fmt"
+	"os"
+	"strconv"
 )
 
 func main() {
@@ -23,11 +25,28 @@ func main() {
 	}
 	
 	var sched engine.Scheduler
-	eng := engine.NewEngine(graph, sched, func(ctx context.Context, err error) error { return nil })
-	eng.Initialize()
+	sched = engine.NewScheduler(nil, 10)
 
-	// ctx := context.Background()
+	var numWorkers int
+	args := os.Args[1:]
+	if (len(args) > 0) {
+		n, err := strconv.ParseInt(args[0], 10, 0)
+		if err != nil {
+			fmt.Printf("error: %s not a number\n", args[0])
+			return
+		}
 
+		numWorkers = int(n)
+	} else {
+		numWorkers = 4
+	}
 
-	// eng.Run(ctx)
+	eng := engine.NewEngine(graph, sched, numWorkers, func(ctx context.Context, err error) error { return nil })
+
+	parent := context.Background()
+
+	err = eng.Run(parent)
+	if err != nil {
+		fmt.Println(err)
+	}
 }
