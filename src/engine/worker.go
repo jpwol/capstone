@@ -5,6 +5,7 @@ import "context"
 type Worker struct {
 	ID          int
 	completions chan<- Completion
+	scheduler   SchedulerReg
 }
 
 // TODO: workers need a loop to keep processing. consider a separate function Run() that will have this loop and call Execute()
@@ -23,3 +24,15 @@ func (w *Worker) Execute(ctx context.Context, task *TaskNode) {
 		Err: err,
 	}
 }
+
+func (w *Worker) Run(){
+     task, err := w.Next(w.scheduler.ctx, w.ID)
+     Execute(w.scheduler.ctx, task)
+     }
+
+fun NewWorker(ID int, completions <-chan Completion, scheduler SchedulerReg) *Worker{
+        return &Worker{
+                ID: ID,
+		completions: completions,
+                scheduler: scheduler,
+        }
