@@ -63,7 +63,7 @@ func (s *SchedulerReg) Schedule(task *TaskNode) error{
 	if s.ctx.Err() != nil {
 		return ErrSchedulerClosed
 	}
-	return s.queue.Enqueue(s.ctx, task)
+	return s.IQ.Enqueue(s.ctx, task)
 }
 
 func (s SchedulerReg) Next(ctx context.Context, workerID int) (*TaskNode, error){
