@@ -39,9 +39,9 @@ func (q *InjectionQueue) Enqueue(ctx context.Context, task *TaskNode) error {
 //}
 
 type SchedulerReg struct{
-     IQ 	  InjectionQueue
-     ctx	  context.Context
-     cancel context.CancelFunc
+	IQ 	   *InjectionQueue
+	ctx	   context.Context
+	cancel context.CancelFunc
 }     
 
 func NewScheduler(parent context.Context, capacity int) *SchedulerReg{
