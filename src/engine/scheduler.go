@@ -65,10 +65,11 @@ func (s *SchedulerReg) Schedule(task *TaskNode) error{
 	}
 	return s.queue.Enqueue(s.ctx, task)
 }
-func (s SchedulerReg) Next(ctx, workerID) (*TaskNode, error){
-     //right now worker ID does nothing, is just an int that it takes
-select {
-	case task := <-s.queue.tasks:
+
+func (s SchedulerReg) Next(ctx context.Context, workerID int) (*TaskNode, error){
+	//right now worker ID does nothing, is just an int that it takes
+	select {
+	case task := <-s.IQ.tasks:
 		return task, nil
 	case <-ctx.Done():
 		return nil, ctx.Err()
