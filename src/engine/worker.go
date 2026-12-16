@@ -19,12 +19,12 @@ type Worker struct {
 // somethin to think about
 
 
-func NewWorker(id int, completions <-chan Completion, scheduler Scheduler) *Worker{
-        return &Worker{
-                ID: id,
+func NewWorker(id int, completions chan Completion, scheduler Scheduler) *Worker{
+	return &Worker{
+		ID: id,
 		completions: completions,
-                scheduler: scheduler,
-        }
+		scheduler: scheduler,
+	}
 }
 
 func (w *Worker) Run(ctx context.Context) {

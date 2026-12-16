@@ -11,21 +11,21 @@ type Scheduler interface {
 
 
 type InjectionQueue struct {
-     tasks chan *TaskNode
-     }
+	tasks chan *TaskNode
+}
 
 func NewInQueue(capacity int) *InjectionQueue {
-     return &InjectionQueue{
-     	    tasks: make(chan *TaskNode, capacity),
-	    }
-     }
+	return &InjectionQueue{
+		tasks: make(chan *TaskNode, capacity),
+	}
+}
 
 func (q *InjectionQueue) Enqueue(ctx context.Context, task *TaskNode) error {
-     select {
-     	    case q.tasks <- task:
-	    	 return nil
-	    case <-ctx.Done():
-	    	 return ctx.Err()
+	select {
+	case q.tasks <- task:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
 	}
 }
 
@@ -33,8 +33,8 @@ func (q *InjectionQueue) Enqueue(ctx context.Context, task *TaskNode) error {
 //     select {
 //     case tmp <-q.tasks:
 //     	  return tmp
-     //case <-ctx.Done:
-     //	  return ctx.Err()
+//case <-ctx.Done:
+//	  return ctx.Err()
 //	  }
 //}
 
@@ -50,11 +50,11 @@ func NewScheduler(parent context.Context, capacity int) *SchedulerReg{
      	parent = ctx.Background()
 	}
 	ctx, cancel := context.WithCancel(parent)
-     return &SchedulerReg{
-         IQ:  NewInQueue(capacity),
-         ctx: ctx,
-	 cancel: cancel,
-	 }
+	return &SchedulerReg{
+		IQ:     NewInQueue(capacity),
+		ctx:    ctx,
+		cancel: cancel,
+	}
 }
 
 
@@ -75,7 +75,7 @@ select {
 	case <-s.ctx.Done():
 		return nil, ErrSchedulerClosed
 	}
-	}
+}
 func (s SchedulerReg) Shutdown(){
-     s.cancel()
-     }
+	s.cancel()
+}
